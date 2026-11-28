@@ -97,7 +97,7 @@
         <div class="category-marquee-track flex gap-4 w-max">
             {% for cycle in [1, 2, 3, 4] %}
             <!-- Category 1: T-SHIRTS -->
-            <a href="/?category=Oversized+T-Shirts#shop" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
+            <a href="#shop" onclick="return filterFromMarquee('Oversized T-Shirts', event);" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_tshirts_hd.jpg?v=aurx2" alt="T-Shirts" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -112,13 +112,13 @@
             </a>
 
             <!-- Category 2: HOODIES -->
-            <a href="/?category=Hoodies+%26+Sweatshirts#shop" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
+            <a href="#shop" onclick="return filterFromMarquee('Hoodies & Sweatshirts', event);" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_hoodies_hd.jpg?v=black_aurx_hoodie_v4" alt="Hoodies" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
                 </div>
                 <div class="p-3.5">
-                    <h3 class="font-heading font-black text-xs text-white uppercase tracking-wider">HOODIES & SWEATSHIRTS</h3>
+                    <h3 class="font-heading font-black text-xs text-white uppercase tracking-wider">HOODIES &amp; SWEATSHIRTS</h3>
                     <span class="text-[11px] text-neutral-400 group-hover:text-white transition inline-flex items-center gap-1.5 mt-1 font-medium">
                         <span>Shop Now</span>
                         <i class="fa-solid fa-arrow-right text-[8px] group-hover:translate-x-1 transition-transform"></i>
@@ -127,7 +127,7 @@
             </a>
 
             <!-- Category 3: SHIRTS -->
-            <a href="/?category=Acid+Wash+%26+Vintage#shop" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
+            <a href="#shop" onclick="return filterFromMarquee('Acid Wash & Vintage', event);" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_shirts_hd.jpg?v=aurx2" alt="Shirts" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -142,7 +142,7 @@
             </a>
 
             <!-- Category 4: PANTS -->
-            <a href="/?category=Cargo+%26+Parachute+Pants#shop" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
+            <a href="#shop" onclick="return filterFromMarquee('Cargo & Parachute Pants', event);" class="group shrink-0 w-48 glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-lg hover:-translate-y-1">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_pants_hd.jpg?v=aurx2" alt="Pants" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -163,7 +163,7 @@
     <div class="hidden md:block max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-4 gap-6">
             <!-- Category 1: T-SHIRTS -->
-            <a href="/?category=Oversized+T-Shirts#shop" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
+            <a href="#shop" onclick="return filterFromMarquee('Oversized T-Shirts', event);" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_tshirts_hd.jpg?v=aurx2" alt="T-Shirts" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -178,13 +178,13 @@
             </a>
 
             <!-- Category 2: HOODIES -->
-            <a href="/?category=Hoodies+%26+Sweatshirts#shop" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
+            <a href="#shop" onclick="return filterFromMarquee('Hoodies & Sweatshirts', event);" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_hoodies_hd.jpg?v=black_aurx_hoodie_v4" alt="Hoodies" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
                 </div>
                 <div class="p-5">
-                    <h3 class="font-heading font-black text-sm text-white uppercase tracking-wider">HOODIES & SWEATSHIRTS</h3>
+                    <h3 class="font-heading font-black text-sm text-white uppercase tracking-wider">HOODIES &amp; SWEATSHIRTS</h3>
                     <span class="text-xs text-neutral-400 group-hover:text-white transition inline-flex items-center gap-1.5 mt-1 font-medium">
                         <span>Shop Now</span>
                         <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1.5 transition-transform"></i>
@@ -193,7 +193,7 @@
             </a>
 
             <!-- Category 3: SHIRTS -->
-            <a href="/?category=Acid+Wash+%26+Vintage#shop" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
+            <a href="#shop" onclick="return filterFromMarquee('Acid Wash & Vintage', event);" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_shirts_hd.jpg?v=aurx2" alt="Shirts" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -208,7 +208,7 @@
             </a>
 
             <!-- Category 4: PANTS -->
-            <a href="/?category=Cargo+%26+Parachute+Pants#shop" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
+            <a href="#shop" onclick="return filterFromMarquee('Cargo & Parachute Pants', event);" class="group glossy-card shiny-sheen rounded-2xl overflow-hidden transition-all duration-300 block shadow-xl hover:-translate-y-1.5">
                 <div class="aspect-[4/3] bg-black overflow-hidden relative">
                     <img src="/images/cat_pants_hd.jpg?v=aurx2" alt="Pants" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
@@ -305,7 +305,8 @@
         <div class="flex items-center gap-2 sm:gap-3">
             <span class="text-[11px] sm:text-xs text-neutral-400 uppercase tracking-wider font-semibold">Sort:</span>
             <select 
-                onchange="handleSortChange(this.value)"
+                id="shopSortSelect"
+                onchange="handleClientSortChange(this.value)"
                 class="bg-[#111115] border border-white/[0.08] text-white text-[11px] sm:text-xs rounded-lg sm:rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 focus:outline-none focus:border-white transition cursor-pointer"
             >
                 <option value="featured" {% if current_sort == 'featured' %}selected{% endif %}>Featured</option>
@@ -315,23 +316,27 @@
         </div>
     </div>
 
-    <!-- Category Pill Filter (Horizontally scrollable with no document stretch) -->
+    <!-- Category Pill Filter (Horizontally scrollable with no document stretch - Instant In-Place Filter) -->
     <div class="w-full min-w-0 overflow-x-auto pb-3 sm:pb-3.5 mb-6 sm:mb-8 no-scrollbar">
-        <div class="inline-flex items-center gap-2 sm:gap-2.5 flex-nowrap">
-            <a 
-                href="/#shop" 
-                class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition shrink-0 {% if selected_category == 'all' %}bg-white text-black shadow-lg shadow-white/10{% else %}bg-[#111115] border border-white/[0.08] text-neutral-400 hover:text-white hover:border-neutral-500{% endif %}"
+        <div class="inline-flex items-center gap-2 sm:gap-2.5 flex-nowrap" id="shopCategoryPills">
+            <button 
+                type="button"
+                onclick="filterShopCategory('all', this, event)"
+                class="shop-filter-btn px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 {% if selected_category == 'all' %}bg-white text-black shadow-lg shadow-white/10{% else %}bg-[#111115] border border-white/[0.08] text-neutral-400 hover:text-white hover:border-neutral-500{% endif %} active:scale-95"
+                data-category="all"
             >
                 All Items
-            </a>
+            </button>
             {% for cat in categories %}
             {% if 'acid' not in cat.name.lower() and 'vintage' not in cat.name.lower() %}
-            <a 
-                href="/?category={{ cat.name|urlencode }}#shop" 
-                class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition shrink-0 {% if selected_category == cat.name %}bg-white text-black shadow-lg shadow-white/10{% else %}bg-[#111115] border border-white/[0.08] text-neutral-400 hover:text-white hover:border-neutral-500{% endif %}"
+            <button 
+                type="button"
+                onclick="filterShopCategory('{{ cat.name }}', this, event)"
+                class="shop-filter-btn px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 {% if selected_category == cat.name %}bg-white text-black shadow-lg shadow-white/10{% else %}bg-[#111115] border border-white/[0.08] text-neutral-400 hover:text-white hover:border-neutral-500{% endif %} active:scale-95"
+                data-category="{{ cat.name }}"
             >
                 {{ cat.name }}
-            </a>
+            </button>
             {% endif %}
             {% endfor %}
         </div>
@@ -341,15 +346,18 @@
     {% if search_query %}
     <div class="mb-6 flex items-center gap-2 text-xs text-neutral-300 bg-[#111115] border border-white/[0.08] p-3 rounded-xl max-w-fit">
         <span>Results for: <strong class="text-white">"{{ search_query }}"</strong></span>
-        <a href="/#shop" class="ml-2 text-[10px] bg-neutral-800 hover:bg-neutral-700 text-white px-2 py-0.5 rounded transition">Clear</a>
+        <button type="button" onclick="filterShopCategory('all', null, event)" class="ml-2 text-[10px] bg-neutral-800 hover:bg-neutral-700 text-white px-2 py-0.5 rounded transition">Clear</button>
     </div>
     {% endif %}
 
-    <!-- Products Grid (Compact High-End Luxury Cards) -->
+    <!-- Products Grid (Compact High-End Luxury Cards with Smooth Cross-Fade Transition) -->
     {% if products %}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 max-w-[1380px] mx-auto">
+    <div id="shopProductsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 max-w-[1380px] mx-auto transition-all duration-200">
         {% for p in products %}
-        <div class="group glossy-card shiny-sheen rounded-xl sm:rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300">
+        <div class="product-store-card group glossy-card shiny-sheen rounded-xl sm:rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300"
+            data-category="{{ p.category }}"
+            data-price="{{ p.price }}"
+            data-id="{{ p.id }}">
             
             <!-- Image Area with Dual Angle Hover (Compact Aspect Ratio) -->
             <div class="relative aspect-[3/3.8] bg-black overflow-hidden cursor-pointer" onclick="openProductModal('{{ p.id }}')">
@@ -464,14 +472,24 @@
 
         </div>
         {% endfor %}
+
+        <!-- Sleek Empty State for Categories with 0 products currently -->
+        <div id="noShopProductsNotice" class="hidden col-span-2 md:col-span-3 lg:col-span-4 text-center py-16 px-4 bg-[#111115] border border-white/[0.08] rounded-2xl max-w-lg mx-auto my-6">
+            <i class="fa-solid fa-shirt text-2xl text-neutral-600 mb-2"></i>
+            <h3 class="font-heading font-bold text-sm sm:text-base text-white uppercase tracking-wider mb-1">Upcoming Exclusive Drop</h3>
+            <p class="text-xs text-neutral-400 mb-4">New clothing items in this collection are currently dropping soon. Stay tuned!</p>
+            <button type="button" onclick="filterShopCategory('all', null, event)" class="px-5 py-2 rounded-full bg-white text-black font-heading font-black text-xs uppercase tracking-wider hover:bg-neutral-200 transition active:scale-95">
+                View All Drops
+            </button>
+        </div>
     </div>
     {% else %}
     <div class="text-center py-20 bg-[#111115] border border-white/[0.08] rounded-2xl max-w-lg mx-auto p-8">
         <h3 class="font-heading font-bold text-lg text-white uppercase mb-2">No Items Found</h3>
         <p class="text-xs text-neutral-400 mb-4">No clothing items match your search.</p>
-        <a href="/#shop" class="px-5 py-2 rounded-full bg-white text-black font-bold text-xs uppercase">
+        <button type="button" onclick="filterShopCategory('all', null, event)" class="px-5 py-2 rounded-full bg-white text-black font-bold text-xs uppercase">
             View All Products
-        </a>
+        </button>
     </div>
     {% endif %}
 
@@ -542,15 +560,13 @@
     window.PRODUCTS_DATA = {{ products | tojson | safe }};
     window.STORE_SETTINGS = {{ settings | tojson | safe }};
 
-    // Smooth scroll to shop section when category filter or search query is present
+    // Client-side initialization without full page reload or disruptive jump
     document.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams(window.location.search);
-        if (params.has('category') || params.has('q')) {
-            const shopSection = document.getElementById('shop');
-            if (shopSection) {
-                setTimeout(() => {
-                    shopSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 150);
+        if (params.has('category')) {
+            const initialCat = params.get('category');
+            if (typeof filterShopCategory === 'function') {
+                filterShopCategory(initialCat, null, null);
             }
         }
     });

@@ -30,10 +30,128 @@ function showAurxToast(message, type = 'info') {
     }, 3500);
 }
 
+// Instant In-Place Client-Side Category Filtering with Smooth Hardware-Accelerated Transition
+function filterShopCategory(categoryName, btnElement, e) {
+    if (e && e.preventDefault) e.preventDefault();
+
+    // 1. Update active button styling
+    const allButtons = document.querySelectorAll('.shop-filter-btn');
+    allButtons.forEach(btn => {
+        const cat = btn.getAttribute('data-category');
+        if (cat === categoryName || (categoryName === 'all' && cat === 'all')) {
+            btn.className = "shop-filter-btn px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 bg-white text-black shadow-lg shadow-white/10 active:scale-95";
+        } else {
+            btn.className = "shop-filter-btn px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-200 shrink-0 bg-[#111115] border border-white/[0.08] text-neutral-400 hover:text-white hover:border-neutral-500 active:scale-95";
+        }
+    });
+
+    const grid = document.getElementById('shopProductsGrid');
+    const emptyNotice = document.getElementById('noShopProductsNotice');
+    if (!grid) return;
+
+    // 2. Hardware-accelerated smooth cross-fade (no page reload, no white flash)
+    grid.style.opacity = '0';
+    grid.style.transform = 'translateY(6px)';
+    grid.style.transition = 'opacity 180ms cubic-bezier(0.4, 0, 0.2, 1), transform 180ms cubic-bezier(0.4, 0, 0.2, 1)';
+
+    setTimeout(() => {
+        const cards = grid.querySelectorAll('.product-store-card');
+        let visibleCount = 0;
+        const target = (categoryName || 'all').toLowerCase().trim();
+
+        cards.forEach(card => {
+            const cardCat = (card.getAttribute('data-category') || '').toLowerCase().trim();
+            let isMatch = false;
+
+            if (target === 'all' || target === '') {
+                isMatch = true;
+            } else if (cardCat === target) {
+                isMatch = true;
+            } else if (target.includes('hoodie') && (cardCat.includes('hoodie') || cardCat.includes('sweatshirt'))) {
+                isMatch = true;
+            } else if ((target.includes('t-shirt') || target.includes('tee')) && (cardCat.includes('t-shirt') || cardCat.includes('tee'))) {
+                isMatch = true;
+            } else if ((target.includes('pant') || target.includes('cargo') || target.includes('bottom')) && (cardCat.includes('pant') || cardCat.includes('cargo') || cardCat.includes('bottom'))) {
+                isMatch = true;
+            } else if (target.includes('jacket') && (cardCat.includes('jacket') || cardCat.includes('outerwear'))) {
+                isMatch = true;
+            } else if (target.includes('acid') && cardCat.includes('acid')) {
+                isMatch = true;
+            } else if (cardCat.includes(target) || target.includes(cardCat)) {
+                isMatch = true;
+            }
+
+            if (isMatch) {
+                card.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        if (emptyNotice) {
+            if (visibleCount === 0) {
+                emptyNotice.classList.remove('hidden');
+            } else {
+                emptyNotice.classList.add('hidden');
+            }
+        }
+
+        // Smooth fade-in
+        grid.style.opacity = '1';
+        grid.style.transform = 'translateY(0)';
+    }, 180);
+
+    // 3. Silently update URL without triggering page reload or scroll jump
+    try {
+        const newUrl = categoryName === 'all' ? window.location.pathname + '#shop' : window.location.pathname + '?category=' + encodeURIComponent(categoryName) + '#shop';
+        window.history.replaceState({ category: categoryName }, '', newUrl);
+    } catch (err) {}
+}
+
+// When clicked from upper marquee / category tiles, filter AND smoothly glide to shop
+function filterFromMarquee(categoryName, e) {
+    if (e && e.preventDefault) e.preventDefault();
+    filterShopCategory(categoryName, null, e);
+    if (typeof navigateToSection === 'function') {
+        navigateToSection('shop');
+    } else {
+        const shopEl = document.getElementById('shop');
+        if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
+    }
+    return false;
+}
+
+// Client-Side Instant Sorting without page reload
+function handleClientSortChange(sortType) {
+    const grid = document.getElementById('shopProductsGrid');
+    if (!grid) return;
+
+    grid.style.opacity = '0';
+    grid.style.transform = 'translateY(6px)';
+    grid.style.transition = 'opacity 180ms cubic-bezier(0.4, 0, 0.2, 1), transform 180ms cubic-bezier(0.4, 0, 0.2, 1)';
+
+    setTimeout(() => {
+        const cards = Array.from(grid.querySelectorAll('.product-store-card'));
+        if (sortType === 'price_low') {
+            cards.sort((a, b) => parseFloat(a.getAttribute('data-price') || 0) - parseFloat(b.getAttribute('data-price') || 0));
+        } else if (sortType === 'price_high') {
+            cards.sort((a, b) => parseFloat(b.getAttribute('data-price') || 0) - parseFloat(a.getAttribute('data-price') || 0));
+        } else {
+            // Default featured: by id descending
+            cards.sort((a, b) => parseInt(b.getAttribute('data-id') || 0) - parseInt(a.getAttribute('data-id') || 0));
+        }
+
+        cards.forEach(card => grid.appendChild(card));
+
+        grid.style.opacity = '1';
+        grid.style.transform = 'translateY(0)';
+    }, 180);
+}
+
+// Fallback legacy sort handler
 function handleSortChange(sortValue) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('sort', sortValue);
-    window.location.href = url.toString();
+    handleClientSortChange(sortValue);
 }
 
 // Interactive card size picker

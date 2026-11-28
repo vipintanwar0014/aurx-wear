@@ -258,7 +258,8 @@ async def track_visitors_middleware(request: Request, call_next):
 async def home(request: Request, category: Optional[str] = None, q: Optional[str] = None, sort: Optional[str] = None):
     settings = database.get_settings()
     categories = database.get_all_categories()
-    products = database.get_all_products(category=category, search=q, sort=sort)
+    # Always supply all products to index.html so client-side instant filtering has full catalog with zero page reload
+    products = database.get_all_products(search=q, sort=sort)
     
     return templates.TemplateResponse(
         request=request,
