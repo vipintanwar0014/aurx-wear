@@ -6,6 +6,23 @@
     <title>{% block title %}AURX.WEAR — Wear More. Stand Out.{% endblock %}</title>
     <meta name="description" content="AURX.WEAR - Premium Fashion. Premium You. Heavyweight Streetwear & Luxury Essentials.">
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/navbar_logo_hd.png">
+    
+    <!-- Open Graph & Social Preview Cards -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AURX.WEAR">
+    <meta property="og:title" content="{% block og_title %}AURX.WEAR — Luxury Heavyweight Streetwear{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Discover 380-400 GSM custom combed cotton thermal weaves, tailored drop-shoulder cuts, and signature streetwear drops.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://aurxwear.vercel.app/images/hero_exact_final.jpg{% endblock %}">
+    <meta property="og:url" content="https://aurxwear.vercel.app/">
+    
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AURX.WEAR — Heavyweight Streetwear Drops">
+    <meta name="twitter:description" content="Discover 380-400 GSM custom combed cotton thermal weaves, tailored drop-shoulder cuts, and signature streetwear drops.">
+    <meta name="twitter:image" content="https://aurxwear.vercel.app/images/hero_exact_final.jpg">
+    
     <!-- Google Fonts: Montserrat + Inter + Syne -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +58,7 @@
         }
     </script>
     
-    <link rel="stylesheet" href="/static/css/custom.css?v=4">
+    <link rel="stylesheet" href="/css/custom.css?v=4">
 </head>
 <body class="bg-aurx-black text-white font-sans antialiased min-h-screen flex flex-col selection:bg-white selection:text-black overflow-x-hidden w-full max-w-[100vw]">
 
@@ -52,17 +69,17 @@
             <!-- Left: Brand Logo (Exact Mockup Match) -->
             <a href="/" class="flex items-center gap-3 group shrink-0">
                 <div class="h-8 sm:h-12 w-auto flex items-center">
-                    <img src="/static/images/navbar_logo_hd.png" alt="AURX WEAR" class="h-7 sm:h-11 w-auto object-contain filter brightness-110">
+                    <img src="/images/navbar_logo_hd.png" alt="AURX WEAR" class="h-7 sm:h-11 w-auto object-contain filter brightness-110">
                 </div>
             </a>
 
             <!-- Center: Navigation Links (Visible on Tablet & Desktop) -->
             <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium tracking-wide">
-                <a href="/" class="text-white hover:text-white transition pb-1 font-semibold">Home</a>
-                <a href="/#shop" class="text-neutral-400 hover:text-white transition pb-1">Shop</a>
-                <a href="/#categories" class="text-neutral-400 hover:text-white transition pb-1">Collections</a>
+                <a href="/" onclick="if(window.location.pathname === '/') { window.scrollTo({top: 0, behavior: 'smooth'}); return false; }" class="text-white hover:text-white transition pb-1 font-semibold">Home</a>
+                <a href="/#categories" onclick="return navigateToSection('categories');" class="text-neutral-400 hover:text-white transition pb-1">Collections</a>
+                <a href="/#shop" onclick="return navigateToSection('shop');" class="text-neutral-400 hover:text-white transition pb-1">Shop</a>
                 <a href="/about" class="text-neutral-400 hover:text-white transition pb-1">About</a>
-                <a href="/#contact" onclick="if(window.location.pathname === '/') { const el = document.getElementById('contact'); if(el) { el.scrollIntoView({behavior: 'smooth'}); return false; } } else { window.location.href = '/#contact'; return false; }" class="text-neutral-400 hover:text-white transition pb-1">Contact</a>
+                <a href="/#contact" onclick="return navigateToSection('contact');" class="text-neutral-400 hover:text-white transition pb-1">Contact</a>
             </nav>
 
             <!-- Right: Search Bar, Profile, Cart, Mobile Toggle -->
@@ -82,7 +99,7 @@
 
                 <!-- Profile / Admin Portal -->
                 <a 
-                    href="admin.html" 
+                    href="/admin" 
                     title="Owner / Admin Portal" 
                     class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-neutral-900 border border-transparent hover:border-aurx-border flex items-center justify-center text-neutral-300 hover:text-white transition"
                 >
@@ -117,20 +134,31 @@
 
         <!-- Mobile Quick Subnav Bar (Always visible & stable on iPhone 15 / Mobile) -->
         <nav id="mobileSubnavBar" class="md:hidden flex items-center justify-around px-3 py-2 border-t border-white/[0.08] bg-black/95 text-[10.5px] font-heading font-bold uppercase tracking-wider">
-            <a href="/" class="text-white hover:text-neutral-300 transition py-0.5">Home</a>
-            <a href="/#categories" class="text-neutral-400 hover:text-white transition py-0.5">Collections</a>
-            <a href="/#shop" class="text-neutral-400 hover:text-white transition py-0.5">Shop</a>
+            <a href="/" onclick="if(window.location.pathname === '/') { window.scrollTo({top: 0, behavior: 'smooth'}); return false; }" class="text-white hover:text-neutral-300 transition py-0.5">Home</a>
+            <a href="/#categories" onclick="return navigateToSection('categories');" class="text-neutral-400 hover:text-white transition py-0.5">Collections</a>
+            <a href="/#shop" onclick="return navigateToSection('shop');" class="text-neutral-400 hover:text-white transition py-0.5">Shop</a>
             <a href="/about" class="text-neutral-400 hover:text-white transition py-0.5">About</a>
-            <a href="/#contact" onclick="if(window.location.pathname === '/') { const el = document.getElementById('contact'); if(el) { el.scrollIntoView({behavior: 'smooth'}); return false; } } else { window.location.href = '/#contact'; return false; }" class="text-neutral-400 hover:text-white transition py-0.5">Contact</a>
+            <a href="/#contact" onclick="return navigateToSection('contact');" class="text-neutral-400 hover:text-white transition py-0.5">Contact</a>
         </nav>
 
         <!-- Mobile Drawer Navigation -->
         <div id="mobileNavMenu" class="hidden md:hidden border-t border-aurx-border/80 bg-black/95 px-5 py-4 space-y-3">
-            <a href="/" onclick="toggleMobileNav()" class="block text-white font-semibold text-sm">Home</a>
-            <a href="/#categories" onclick="toggleMobileNav()" class="block text-neutral-400 hover:text-white text-sm">Collections</a>
-            <a href="/#shop" onclick="toggleMobileNav()" class="block text-neutral-400 hover:text-white text-sm">Shop</a>
+            <!-- Mobile Search Input -->
+            <form action="/#shop" method="GET" class="relative w-full pb-2 border-b border-white/5">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ search_query if search_query else '' }}" 
+                    placeholder="Search drops & collections..." 
+                    class="w-full bg-[#131317] border border-aurx-border rounded-xl py-2.5 pl-9 pr-4 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white transition"
+                >
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-neutral-500 text-xs"></i>
+            </form>
+            <a href="/" onclick="toggleMobileNav(); if(window.location.pathname === '/') { window.scrollTo({top: 0, behavior: 'smooth'}); return false; }" class="block text-white font-semibold text-sm">Home</a>
+            <a href="/#categories" onclick="toggleMobileNav(); return navigateToSection('categories');" class="block text-neutral-400 hover:text-white text-sm">Collections</a>
+            <a href="/#shop" onclick="toggleMobileNav(); return navigateToSection('shop');" class="block text-neutral-400 hover:text-white text-sm">Shop</a>
             <a href="/about" onclick="toggleMobileNav()" class="block text-neutral-400 hover:text-white text-sm">About Us</a>
-            <a href="/#contact" onclick="toggleMobileNav(); if(window.location.pathname === '/') { const el = document.getElementById('contact'); if(el) { el.scrollIntoView({behavior: 'smooth'}); return false; } } else { window.location.href = '/#contact'; return false; }" class="block text-neutral-400 hover:text-white text-sm">Contact Us</a>
+            <a href="/#contact" onclick="toggleMobileNav(); return navigateToSection('contact');" class="block text-neutral-400 hover:text-white text-sm">Contact Us</a>
         </div>
     </header>
 
@@ -151,10 +179,33 @@
                 icon.classList.add('fa-bars');
             }
         }
+
+        // Exact Pixel-Precise Smooth Navigator: Begins page directly at the target section with zero hero banner bleed
+        function navigateToSection(sectionId) {
+            if (window.location.pathname === '/') {
+                const el = document.getElementById(sectionId);
+                if (el) {
+                    const header = document.getElementById('siteHeader');
+                    const headerHeight = header ? header.offsetHeight : 85;
+                    const elementPosition = el.getBoundingClientRect().top + window.pageYOffset;
+                    // Offset precisely so the section starts flush at the bottom of header (hero banner completely scrolled off)
+                    const offsetPosition = Math.max(0, elementPosition - headerHeight + 2);
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                    return false;
+                }
+            } else {
+                window.location.href = '/#' + sectionId;
+                return false;
+            }
+        }
     </script>
 
     <!-- Main Content -->
-    <main class="flex-grow pt-[78px] md:pt-16">
+    <main class="flex-grow pt-[88px] sm:pt-[84px] md:pt-16">
         {% block content %}{% endblock %}
     </main>
 
@@ -164,7 +215,7 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-10 pb-6 sm:pb-10 border-b border-aurx-border">
                 
                 <div class="md:col-span-2 space-y-3 sm:space-y-4">
-                    <img src="/static/images/navbar_logo_hd.png" alt="AURX WEAR" class="h-8 sm:h-10 w-auto object-contain">
+                    <img src="/images/navbar_logo_hd.png" alt="AURX WEAR" class="h-8 sm:h-10 w-auto object-contain">
                     <p class="text-neutral-400 text-xs sm:text-sm max-w-sm leading-relaxed">
                         {{ settings.tagline }}. Built for the bold, the confident and the ones who never settle.
                     </p>
@@ -183,8 +234,8 @@
                     <div>
                         <h4 class="font-heading font-bold text-xs uppercase tracking-widest text-white mb-2.5 sm:mb-4">Quick Links</h4>
                         <ul class="space-y-2 sm:space-y-2.5 text-xs text-neutral-400">
-                            <li><a href="#shop" class="hover:text-white transition">Shop All</a></li>
-                            <li><a href="#categories" class="hover:text-white transition">Collections</a></li>
+                            <li><a href="#shop" onclick="return navigateToSection('shop');" class="hover:text-white transition">Shop All</a></li>
+                            <li><a href="#categories" onclick="return navigateToSection('categories');" class="hover:text-white transition">Collections</a></li>
                             <li><a href="/about" class="hover:text-white transition">About Us</a></li>
                             <li><a href="#contact" onclick="const el = document.getElementById('contact'); if(el) { el.scrollIntoView({behavior: 'smooth'}); return false; } else { window.location.href = '/#contact'; return false; }" class="hover:text-white transition">Contact Us</a></li>
                         </ul>
@@ -403,8 +454,11 @@
         }
     </script>
 
+    <!-- Floating Toast Notification Container -->
+    <div id="aurxToastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[99999] pointer-events-none flex flex-col items-center gap-2 max-w-sm w-full px-4"></div>
+
     <!-- Global Scripts -->
-    <script src="/static/js/main.js"></script>
+    <script src="/js/main.js"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

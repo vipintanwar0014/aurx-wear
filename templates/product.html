@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
 {% block title %}{{ product.title }} — AURX.WEAR{% endblock %}
+{% block og_title %}{{ product.title }} — AURX.WEAR{% endblock %}
+{% block og_description %}{{ product.title }} — {{ settings.currency_symbol }}{{ product.price }}. {{ product.description or 'Heavyweight luxury streetwear piece engineered with custom thermal cotton.' }}{% endblock %}
+{% block og_image %}{{ product.primary_image }}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
@@ -80,10 +83,10 @@
                 </div>
 
                 <!-- Size Selector -->
-                <div class="space-y-3">
+                <div id="detailSizeContainer" class="space-y-3 transition-all">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-mono uppercase tracking-wider text-neutral-300 font-bold">
-                            Select Size: <span id="detailSelectedSize" class="text-white font-bold">{{ product.size_list[0] if product.size_list else 'Standard' }}</span>
+                            Select Size: <span id="detailSelectedSize" class="text-amber-400 font-bold">Please Select</span>
                         </label>
                         <span class="text-xs font-mono text-neutral-500">True Oversized Fit</span>
                     </div>
@@ -93,7 +96,7 @@
                         <button 
                             type="button" 
                             onclick="selectDetailPageSize('{{ sz }}', this)" 
-                            class="size-pill min-w-[50px] py-2 px-3 text-xs font-mono font-bold rounded-xl border border-aurx-border bg-aurx-card hover:border-white transition {% if loop.first %}bg-white text-black border-white{% else %}text-white{% endif %}"
+                            class="size-pill min-w-[52px] min-h-[44px] py-2.5 px-3.5 text-xs font-mono font-bold rounded-xl border border-aurx-border bg-aurx-card hover:border-white transition text-white"
                         >
                             {{ sz }}
                         </button>
@@ -178,7 +181,7 @@
 </div>
 
 <script>
-    let currentSelectedSize = "{{ product.size_list[0] if product.size_list else 'Standard' }}";
+    let currentSelectedSize = "";
     const productTitle = "{{ product.title | escape }}";
     const productPrice = "{{ product.price }}";
     const productUrl = window.location.href;
@@ -186,7 +189,10 @@
 
     function selectDetailPageSize(sz, btn) {
         currentSelectedSize = sz;
-        document.getElementById('detailSelectedSize').innerText = sz;
+        const label = document.getElementById('detailSelectedSize');
+        label.innerText = sz;
+        label.classList.remove('text-amber-400');
+        label.classList.add('text-white');
         document.querySelectorAll('.size-pill').forEach(b => {
             b.classList.remove('bg-white', 'text-black', 'border-white');
             b.classList.add('text-white');
@@ -196,6 +202,22 @@
     }
 
     function orderFromDetailPage() {
+        if (!currentSelectedSize) {
+            if (typeof showAurxToast === 'function') {
+                showAurxToast("Please select your size (e.g. S, M, L, XL) before ordering on WhatsApp!", "error");
+            } else {
+                alert("Please select your size before ordering on WhatsApp!");
+            }
+            const container = document.getElementById('detailSizeContainer');
+            if (container) {
+                container.classList.add('ring-2', 'ring-red-500', 'p-2', 'rounded-2xl');
+                setTimeout(() => {
+                    container.classList.remove('ring-2', 'ring-red-500', 'p-2', 'rounded-2xl');
+                }, 2500);
+            }
+            return;
+        }
+
         const text = `👋 Hello {{ settings.store_name }}!%0A%0AI want to order this item:%0A👕 *Product:* ${encodeURIComponent(productTitle)}%0A📏 *Size:* ${encodeURIComponent(currentSelectedSize)}%0A💰 *Price:* {{ settings.currency_symbol }}${productPrice}%0A🔗 *Product Link:* ${encodeURIComponent(productUrl)}%0A%0APlease let me know how to proceed with payment and delivery!`;
         
         // Track lead asynchronously without blocking user navigation

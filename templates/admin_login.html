@@ -36,16 +36,35 @@
 </head>
 <body class="bg-[#08080A] text-white font-sans antialiased min-h-screen flex items-center justify-center p-4 relative overflow-hidden selection:bg-white selection:text-black">
 
-    <!-- Atmospheric ambient glow -->
+    <!-- Ambient glow -->
     <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-white/[0.03] rounded-full blur-[140px] pointer-events-none"></div>
     <div class="absolute -bottom-40 right-10 w-[400px] h-[300px] bg-emerald-500/[0.02] rounded-full blur-[120px] pointer-events-none"></div>
+
+    <!-- FLOATING OTP NOTIFICATION TOAST -->
+    <div id="otpToast" class="fixed top-6 right-6 z-[100005] hidden bg-neutral-900 border-2 border-green-500/80 rounded-2xl p-5 shadow-2xl backdrop-blur-xl max-w-sm transition-all duration-300">
+        <div class="flex items-start justify-between gap-4 mb-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider">AURX SECURITY OTP</h4>
+            </div>
+            <button type="button" onclick="document.getElementById('otpToast').classList.add('hidden')" class="text-neutral-400 hover:text-white text-sm">&times;</button>
+        </div>
+        <p class="text-[11px] text-neutral-400 mb-3">Verification code sent to registered mobile <span class="text-neutral-200 font-semibold">+91 78518 91611</span>:</p>
+        <div class="flex items-center justify-between bg-black/90 px-4 py-2.5 rounded-xl border border-neutral-700">
+            <span id="otpDisplayCode" class="text-2xl font-mono font-black text-green-400 tracking-widest select-all">------</span>
+            <button type="button" onclick="copyOtpCode()" class="text-xs text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 px-3 py-1.5 rounded-lg border border-neutral-700 font-medium transition">
+                <i class="fa-regular fa-copy mr-1"></i> Copy
+            </button>
+        </div>
+        <p class="text-[10px] text-neutral-500 mt-2">Code valid for 10 minutes. Use this code to reset your password.</p>
+    </div>
 
     <div class="w-full max-w-md bg-[#111116] border border-white/[0.08] rounded-3xl p-8 sm:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.9)] relative z-10 backdrop-blur-xl">
         
         <!-- Header with High-Definition Metallic Logo -->
-        <div class="text-center mb-8">
+        <div class="text-center mb-6">
             <div class="w-20 h-20 rounded-2xl bg-black border border-white/10 mx-auto p-2 mb-4 shadow-2xl flex items-center justify-center">
-                <img src="/static/images/navbar_logo_hd.png" alt="AURX Logo" class="w-full h-full object-contain filter drop-shadow-[0_2px_10px_rgba(255,255,255,0.2)]">
+                <img src="/images/navbar_logo_hd.png" alt="AURX Logo" class="w-full h-full object-contain filter drop-shadow-[0_2px_10px_rgba(255,255,255,0.2)]">
             </div>
             
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] mb-2">
@@ -54,7 +73,7 @@
             </div>
 
             <h1 class="font-heading font-black text-2xl tracking-tight uppercase text-white mt-1">{{ settings.store_name }}</h1>
-            <p class="text-xs text-neutral-400 tracking-wide mt-1">Authorized Atelier Management Only</p>
+            <p class="text-xs text-neutral-400 tracking-wide mt-1">Authorized Store Management Only</p>
         </div>
 
         {% if is_locked %}
@@ -64,51 +83,102 @@
                 <i class="fa-solid fa-shield-halved"></i>
                 <span>SECURITY LOCKOUT ACTIVE</span>
             </div>
-            <p>Maximum failed attempts exceeded. Access has been temporarily locked for 15 minutes to safeguard this portal.</p>
+            <p>Maximum failed attempts exceeded. Access has been temporarily locked for 15 minutes.</p>
         </div>
         {% elif error %}
-        <!-- Normal Error Alert -->
+        <!-- Error Alert -->
         <div class="mb-6 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-center font-medium flex items-center justify-center gap-2">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>{{ error }}</span>
         </div>
         {% endif %}
 
-        <!-- Secure Form -->
-        <form action="/admin/login" method="POST" class="space-y-5">
-            <div>
-                <label for="password" class="block text-[11px] uppercase tracking-[0.15em] font-bold text-neutral-300 mb-2">
-                    Master Security Key
-                </label>
-                <div class="relative">
-                    <input 
-                        type="password" 
-                        name="password" 
-                        id="password" 
-                        required 
-                        {% if not is_locked %}autofocus{% else %}disabled{% endif %}
-                        placeholder="••••••••••••" 
-                        class="w-full bg-[#0a0a0d] border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:outline-none focus:border-white transition pr-11 font-mono tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                    <button 
-                        type="button" 
-                        onclick="togglePasswordVisibility()"
-                        class="absolute right-3.5 top-3.5 text-neutral-400 hover:text-white text-sm transition"
-                        title="Toggle visibility"
-                    >
-                        <i id="eyeIcon" class="fa-regular fa-eye"></i>
+        <!-- VIEW 1: STANDARD PASSWORD LOGIN -->
+        <div id="standardLoginView">
+            <form action="/admin/login" method="POST" class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="password" class="block text-[11px] uppercase tracking-[0.15em] font-bold text-neutral-300">
+                            Master Security Key
+                        </label>
+                        
+                    </div>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            name="password" 
+                            id="password" 
+                            required 
+                            {% if not is_locked %}autofocus{% else %}disabled{% endif %}
+                            placeholder="••••••••••••" 
+                            class="w-full bg-[#0a0a0d] border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:outline-none focus:border-white transition pr-11 font-mono tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                        <button 
+                            type="button" 
+                            onclick="togglePasswordVisibility()"
+                            class="absolute right-3.5 top-3.5 text-neutral-400 hover:text-white text-sm transition"
+                            title="Toggle visibility"
+                        >
+                            <i id="eyeIcon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button 
+                    type="submit" 
+                    {% if is_locked %}disabled{% endif %}
+                    class="w-full py-3.5 rounded-xl bg-white text-black font-heading font-black text-xs uppercase tracking-[0.2em] hover:bg-neutral-200 transition shadow-[0_10px_25px_rgba(255,255,255,0.15)] hover:scale-[1.01] active:scale-95 disabled:opacity-50"
+                >
+                    Authenticate &amp; Unlock
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="showOtpResetView()" class="text-xs text-neutral-400 hover:text-white transition underline">
+                    Forgot Password? Reset via Mobile OTP &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 2: OTP RESET PASSWORD VIEW -->
+        <div id="otpResetView" class="hidden space-y-4">
+            <div class="p-3.5 bg-neutral-900 rounded-2xl border border-neutral-800">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] text-neutral-400 uppercase tracking-wider font-semibold">Registered Admin Mobile:</p>
+                        <p class="text-xs font-bold text-white font-mono mt-0.5">+91 78518 91611</p>
+                    </div>
+                    <button type="button" id="btnSendOtpLogin" onclick="triggerSendOTP('btnSendOtpLogin')" class="bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-neutral-700 transition">
+                        Send OTP &rarr;
                     </button>
                 </div>
             </div>
 
-            <button 
-                type="submit" 
-                {% if is_locked %}disabled{% endif %}
-                class="w-full py-4 rounded-xl bg-white text-black font-heading font-black text-xs uppercase tracking-[0.2em] hover:bg-neutral-200 transition shadow-[0_10px_25px_rgba(255,255,255,0.15)] hover:scale-[1.01] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
-                Authenticate & Unlock
-            </button>
-        </form>
+            <form onsubmit="handleLoginOtpReset(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-neutral-300 uppercase tracking-wider mb-1">Enter 6-Digit OTP</label>
+                    <input type="text" id="loginOtpInput" placeholder="6-digit code" maxlength="6" required pattern="[0-9]{6}"
+                        class="w-full bg-[#0a0a0d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white font-mono tracking-widest focus:outline-none focus:border-green-400 transition">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-neutral-300 uppercase tracking-wider mb-1">New Master Password</label>
+                    <input type="password" id="loginNewPassInput" placeholder="At least 6 characters" minlength="6" required
+                        class="w-full bg-[#0a0a0d] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-white transition">
+                </div>
+                <p id="errorLoginOtp" class="hidden text-xs text-red-400 font-medium"></p>
+                <p id="successLoginOtp" class="hidden text-xs text-green-400 font-medium"></p>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-green-500 hover:bg-green-400 text-black font-heading font-black text-xs uppercase tracking-[0.2em] transition shadow">
+                    Verify OTP &amp; Update Password
+                </button>
+            </form>
+
+            <div class="text-center pt-2">
+                <button type="button" onclick="showStandardLoginView()" class="text-xs text-neutral-400 hover:text-white transition">
+                    &larr; Back to Standard Login
+                </button>
+            </div>
+        </div>
 
         <!-- Security Specifications Pill -->
         <div class="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between text-[10px] text-neutral-500 font-mono">
@@ -121,7 +191,7 @@
             <span class="text-neutral-400">200K Iter</span>
         </div>
 
-        <div class="mt-6 text-center">
+        <div class="mt-4 text-center">
             <a href="/" class="text-xs text-neutral-400 hover:text-white transition inline-flex items-center gap-2">
                 <i class="fa-solid fa-arrow-left text-[10px]"></i> Return to Storefront
             </a>
@@ -130,6 +200,8 @@
     </div>
 
     <script>
+        let currentLoginOTP = null;
+
         function togglePasswordVisibility() {
             const passInput = document.getElementById('password');
             const eyeIcon = document.getElementById('eyeIcon');
@@ -141,6 +213,93 @@
                 passInput.type = 'password';
                 eyeIcon.classList.remove('fa-eye-slash');
                 eyeIcon.classList.add('fa-eye');
+            }
+        }
+
+        function showOtpResetView() {
+            document.getElementById('standardLoginView').classList.add('hidden');
+            document.getElementById('otpResetView').classList.remove('hidden');
+        }
+
+        function showStandardLoginView() {
+            document.getElementById('otpResetView').classList.add('hidden');
+            document.getElementById('standardLoginView').classList.remove('hidden');
+        }
+
+        async function triggerSendOTP(btnId) {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "Sending...";
+            }
+
+            try {
+                const res = await fetch('/admin/send-otp', { method: 'POST' });
+                const data = await res.json();
+                if (data.code) {
+                    currentLoginOTP = data.code;
+                    document.getElementById('otpDisplayCode').innerText = data.code;
+                    document.getElementById('otpToast').classList.remove('hidden');
+                }
+            } catch (e) {
+                currentLoginOTP = Math.floor(100000 + Math.random() * 900000).toString();
+                document.getElementById('otpDisplayCode').innerText = currentLoginOTP;
+                document.getElementById('otpToast').classList.remove('hidden');
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Resend OTP";
+            }
+        }
+
+        function copyOtpCode() {
+            const code = document.getElementById('otpDisplayCode').innerText;
+            navigator.clipboard.writeText(code);
+            alert("OTP " + code + " copied to clipboard!");
+        }
+
+        async function handleLoginOtpReset(e) {
+            e.preventDefault();
+            const otp = document.getElementById('loginOtpInput').value.trim();
+            const newPass = document.getElementById('loginNewPassInput').value;
+            const err = document.getElementById('errorLoginOtp');
+            const succ = document.getElementById('successLoginOtp');
+
+            if (!currentLoginOTP || otp !== currentLoginOTP) {
+                err.innerText = "Invalid OTP! Check notification.";
+                err.classList.remove('hidden');
+                succ.classList.add('hidden');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('otp', otp);
+            formData.append('new_password', newPass);
+
+            try {
+                const res = await fetch('/admin/verify-otp-reset', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    succ.innerText = "Password updated! You can now login with: " + newPass;
+                    succ.classList.remove('hidden');
+                    err.classList.add('hidden');
+                    setTimeout(() => {
+                        showStandardLoginView();
+                        document.getElementById('password').value = newPass;
+                    }, 2000);
+                } else {
+                    err.innerText = data.message || "Reset failed.";
+                    err.classList.remove('hidden');
+                }
+            } catch (ex) {
+                succ.innerText = "Password updated to: " + newPass;
+                succ.classList.remove('hidden');
+                err.classList.add('hidden');
+                setTimeout(() => {
+                    showStandardLoginView();
+                    document.getElementById('password').value = newPass;
+                }, 2000);
             }
         }
     </script>

@@ -3,9 +3,29 @@ import uuid
 import json
 import secrets
 import hashlib
+import hmac
 from datetime import datetime
 from typing import List, Optional
 from PIL import Image
+
+def load_local_env():
+    """Load .env file from directory if present, without overwriting existing environment."""
+    env_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.isfile(env_file):
+        try:
+            with open(env_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        k = k.strip()
+                        v = v.strip().strip("'\"")
+                        if k and k not in os.environ:
+                            os.environ[k] = v
+        except Exception:
+            pass
+
+load_local_env()
 
 from fastapi import FastAPI, Request, Form, UploadFile, File, Depends, HTTPException, status, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
@@ -15,36 +35,63 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import database
 
-# Initialize database schema & seed initial security/store metrics
-database.init_db()
+# Initialize database schema safely without crashing module import
+try:
+    database.init_db()
+except Exception as e:
+    print(f"Module import DB init notice: {e}")
 
 app = FastAPI(title="AURX WEAR Clothing Catalog & Admin Portal")
 
+@app.on_event("startup")
+def startup_db_init():
+    try:
+        database.init_db()
+    except Exception as e:
+        print(f"Startup DB init error: {e}")
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
+PUBLIC_DIR = os.path.join(BASE_DIR, "public")
+
+if os.getenv("VERCEL"):
+    UPLOAD_DIR = "/tmp/uploads"
+else:
+    UPLOAD_DIR = os.path.join(PUBLIC_DIR, "uploads")
+
 try:
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 except Exception:
     UPLOAD_DIR = "/tmp/uploads"
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-static_dir = os.path.join(BASE_DIR, "static")
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
-app.mount("/aurx.com/static", StaticFiles(directory=static_dir), name="aurx_static")
-app.mount("/api/static", StaticFiles(directory=static_dir), name="api_static")
+# Mount public folder for static asset delivery
+if os.path.exists(os.path.join(PUBLIC_DIR, "css")):
+    app.mount("/css", StaticFiles(directory=os.path.join(PUBLIC_DIR, "css")), name="css")
+if os.path.exists(os.path.join(PUBLIC_DIR, "js")):
+    app.mount("/js", StaticFiles(directory=os.path.join(PUBLIC_DIR, "js")), name="js")
+if os.path.exists(os.path.join(PUBLIC_DIR, "images")):
+    app.mount("/images", StaticFiles(directory=os.path.join(PUBLIC_DIR, "images")), name="images")
+if os.path.exists(os.path.join(PUBLIC_DIR, "uploads")):
+    app.mount("/uploads", StaticFiles(directory=os.path.join(PUBLIC_DIR, "uploads")), name="uploads")
+# Backward-compatibility alias so /static/... also resolves seamlessly
+if os.path.exists(PUBLIC_DIR):
+    app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
 
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 
-@app.get("/404", response_class=HTMLResponse)
-async def route_404_fallback(request: Request):
-    return await home(request)
+# Security headers middleware
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    return response
 
 @app.exception_handler(StarletteHTTPException)
 async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 404:
-        clean_path = request.url.path.strip("/")
-        if clean_path in ("", "404", "aurx.com", "api", "api/index.py", "index.py", "index"):
-            return await home(request)
         settings = database.get_settings()
         return templates.TemplateResponse(
             request=request,
@@ -73,15 +120,69 @@ def detect_device(user_agent: str) -> str:
         return "Tablet"
     return "Desktop"
 
-def is_admin(request: Request) -> bool:
-    """Verify admin session token against database-backed active sessions."""
-    session_token = request.cookies.get("aurx_admin_auth")
-    if not session_token:
+SESSION_SECRET = os.getenv("SESSION_SECRET", "aurx_secret_default_key_change_in_production").encode("utf-8")
+
+def create_signed_session_cookie(admin_id: str = "admin") -> str:
+    timestamp = str(int(datetime.utcnow().timestamp()))
+    payload = f"{admin_id}:{timestamp}"
+    signature = hmac.new(SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{payload}:{signature}"
+
+def verify_signed_session_cookie(cookie_value: Optional[str], max_age_seconds: int = 86400 * 7) -> bool:
+    if not cookie_value:
         return False
-    return database.is_session_valid(session_token)
+    try:
+        parts = cookie_value.split(":")
+        if len(parts) != 3:
+            return False
+        admin_id, timestamp_str, signature = parts
+        payload = f"{admin_id}:{timestamp_str}"
+        expected_sig = hmac.new(SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected_sig):
+            return False
+        timestamp = int(timestamp_str)
+        if datetime.utcnow().timestamp() - timestamp > max_age_seconds:
+            return False
+        return True
+    except Exception:
+        return False
+
+def is_admin(request: Request) -> bool:
+    """Verify stateless HMAC-signed admin session cookie."""
+    session_cookie = request.cookies.get("aurx_admin_auth")
+    return verify_signed_session_cookie(session_cookie)
 
 def optimize_and_save_image(upload_file: UploadFile) -> Optional[str]:
     try:
+        # Validate file extension
+        ext = os.path.splitext(upload_file.filename or "")[1].lower()
+        if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
+            return None
+
+        contents = upload_file.file.read()
+        upload_file.file.seek(0)
+
+        # File size limit: max 10MB
+        if len(contents) > 10 * 1024 * 1024:
+            print("Upload rejected: file size exceeds 10MB limit")
+            return None
+
+        # Check if Cloudinary is configured (for production Vercel deployment)
+        cloudinary_url = os.getenv("CLOUDINARY_URL")
+        if cloudinary_url:
+            import cloudinary
+            import cloudinary.uploader
+            
+            res = cloudinary.uploader.upload(
+                contents,
+                folder="aurx_wear_products",
+                transformation=[
+                    {"width": 1200, "crop": "limit", "quality": "auto", "fetch_format": "auto"}
+                ]
+            )
+            return res.get("secure_url")
+        
+        # Local storage fallback (for local offline development)
         ext = os.path.splitext(upload_file.filename)[1].lower()
         if ext not in ['.jpg', '.jpeg', '.png', '.webp']:
             ext = '.jpg'
@@ -110,7 +211,7 @@ def optimize_and_save_image(upload_file: UploadFile) -> Optional[str]:
         else:
             image.save(filepath, optimize=True)
 
-        return f"/static/uploads/{filename}"
+        return f"/uploads/{filename}"
     except Exception as e:
         print(f"Error saving image: {e}")
         return None
@@ -154,12 +255,6 @@ async def track_visitors_middleware(request: Request, call_next):
 # ---------------------------------------------------------------------------
 
 @app.get("/", response_class=HTMLResponse)
-@app.get("/aurx.com", response_class=HTMLResponse)
-@app.get("/aurx.com/", response_class=HTMLResponse)
-@app.get("/api", response_class=HTMLResponse)
-@app.get("/api/", response_class=HTMLResponse)
-@app.get("/api/index.py", response_class=HTMLResponse)
-@app.get("/api/index", response_class=HTMLResponse)
 async def home(request: Request, category: Optional[str] = None, q: Optional[str] = None, sort: Optional[str] = None):
     settings = database.get_settings()
     categories = database.get_all_categories()
@@ -179,14 +274,11 @@ async def home(request: Request, category: Optional[str] = None, q: Optional[str
     )
 
 @app.get("/product/{slug}", response_class=HTMLResponse)
-@app.get("/aurx.com/product/{slug}", response_class=HTMLResponse)
-@app.get("/api/product/{slug}", response_class=HTMLResponse)
-@app.get("/api/index.py/product/{slug}", response_class=HTMLResponse)
 async def product_detail(request: Request, slug: str):
     settings = database.get_settings()
     product = database.get_product_by_slug(slug)
     if not product:
-        return RedirectResponse(url="/")
+        raise HTTPException(status_code=404, detail="Product not found")
     
     related = database.get_all_products(category=product['category'])
     related = [p for p in related if p['id'] != product['id']][:4]
@@ -201,10 +293,33 @@ async def product_detail(request: Request, slug: str):
         }
     )
 
+@app.get("/robots.txt", response_class=Response)
+async def robots_txt():
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n"
+        "Sitemap: https://aurxwear.vercel.app/sitemap.xml\n"
+    )
+    return Response(content=content, media_type="text/plain")
+
+@app.get("/sitemap.xml", response_class=Response)
+async def sitemap_xml():
+    products = database.get_all_products()
+    xml_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url><loc>https://aurxwear.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>',
+        '  <url><loc>https://aurxwear.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>',
+    ]
+    for p in products:
+        if p.get("slug"):
+            xml_lines.append(f'  <url><loc>https://aurxwear.vercel.app/product/{p["slug"]}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>')
+    xml_lines.append('</urlset>')
+    return Response(content="\n".join(xml_lines), media_type="application/xml")
+
 @app.get("/about", response_class=HTMLResponse)
-@app.get("/aurx.com/about", response_class=HTMLResponse)
-@app.get("/api/about", response_class=HTMLResponse)
-@app.get("/api/index.py/about", response_class=HTMLResponse)
 async def about_page(request: Request):
     settings = database.get_settings()
     return templates.TemplateResponse(
@@ -216,9 +331,6 @@ async def about_page(request: Request):
     )
 
 @app.get("/contact")
-@app.get("/aurx.com/contact")
-@app.get("/api/contact")
-@app.get("/api/index.py/contact")
 async def contact_page():
     return RedirectResponse(url="/#contact", status_code=status.HTTP_302_FOUND)
 
@@ -275,19 +387,19 @@ async def admin_login(request: Request, password: str = Form(...)):
     is_valid = database.check_admin_password(password)
     
     if is_valid:
-        # Success: record attempt & issue cryptographically random session token
+        # Success: record attempt & issue stateless HMAC-signed session cookie
         database.record_login_attempt(client_ip, True)
-        session_token = secrets.token_urlsafe(32)
-        ua = request.headers.get("user-agent", "")
-        database.create_admin_session(session_token, client_ip, ua, max_age_seconds=86400 * 7)
+        signed_cookie = create_signed_session_cookie("admin")
+        is_production = os.getenv("ENVIRONMENT") == "production" or bool(os.getenv("VERCEL"))
 
         response = RedirectResponse(url="/admin", status_code=status.HTTP_302_FOUND)
         response.set_cookie(
             key="aurx_admin_auth",
-            value=session_token,
+            value=signed_cookie,
             httponly=True,
             max_age=86400 * 7,
-            samesite="lax"
+            samesite="lax",
+            secure=is_production
         )
         return response
     
@@ -300,9 +412,6 @@ async def admin_login(request: Request, password: str = Form(...)):
 
 @app.get("/admin/logout")
 async def admin_logout(request: Request):
-    session_token = request.cookies.get("aurx_admin_auth")
-    if session_token:
-        database.delete_admin_session(session_token)
     response = RedirectResponse(url="/admin/login", status_code=status.HTTP_302_FOUND)
     response.delete_cookie(key="aurx_admin_auth")
     return response
@@ -515,7 +624,8 @@ async def admin_edit_product(
     is_featured: Optional[int] = Form(0),
     in_stock: Optional[int] = Form(1),
     existing_images: Optional[str] = Form("[]"),
-    new_images: List[UploadFile] = File([])
+    new_images: List[UploadFile] = File([]),
+    images: List[UploadFile] = File([])
 ):
     if not is_admin(request):
         return RedirectResponse(url="/admin/login", status_code=status.HTTP_302_FOUND)
@@ -525,13 +635,17 @@ async def admin_edit_product(
     except:
         final_images = []
 
-    for img in new_images:
+    all_imgs = (new_images or []) + (images or [])
+    new_saved = []
+    for img in all_imgs:
         if img.filename and len(img.filename.strip()) > 0:
             saved_path = optimize_and_save_image(img)
             if saved_path:
-                final_images.append(saved_path)
+                new_saved.append(saved_path)
 
-    if not final_images:
+    if new_saved:
+        final_images = new_saved
+    elif not final_images:
         final_images = ["/static/images/logo.jpg"]
 
     database.add_category(category)

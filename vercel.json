@@ -1,22 +1,8 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/admin/login",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/admin/(.*)",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
-    }
+    { "source": "/static/uploads/(.*)", "destination": "/uploads/$1" },
+    { "source": "/static/images/(.*)", "destination": "/images/$1" },
+    { "source": "/static/css/(.*)", "destination": "/css/$1" },
+    { "source": "/static/js/(.*)", "destination": "/js/$1" }
   ]
 }
